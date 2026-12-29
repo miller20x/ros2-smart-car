@@ -1,0 +1,55 @@
+# ROS 2 (colcon) build & runtime artifacts
+build/
+install/
+log/
+pts/
+*.db3
+*.mcap
+*.bag
+
+# ESP-IDF build & managed artifacts
+firmware/**/build/
+firmware/**/managed_components/
+sdkconfig.old
+
+# RL / PyTorch / TensorBoard outputs
+runs/
+results/
+*.tfevents*
+pytorch_models/*.pth
+pytorch_models/*.pt
+*.ckpt
+*.npy
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*secret*
+*credentials*
+
+# C++ / CMake / Python
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.a
+*.so
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*~
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

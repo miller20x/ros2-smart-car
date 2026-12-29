@@ -1,0 +1,79 @@
+# ==============================================================================
+# miller20x 低成本 ROS 小车 — ROS 2 Humble (Ubuntu 22.04 LTS) 常用指令
+# ==============================================================================
+
+# 0. 首次安装依赖并编译核心工作空间
+cd ~/ros2_ws
+chmod +x install_deps.sh
+./install_deps.sh
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+
+# 1. 启动 ESP32-S3 WiFi 虚拟串口桥接（实车运行前先执行）
+cd ~/ros2_ws
+python3 start_conn.py --ip 192.168.64.114 --port 8080
+
+# 2. 底盘 / 雷达 / 模型单独调试
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch chassis_bringup bringup.launch.py open_rviz:=true
+ros2 launch ydlidar_ros_driver lidar_view.launch.py
+ros2 launch robot_description display.launch.py
+ros2 launch robot_description gazebo.launch.py
+
+# 3. 传感器与里程计校准
+ros2 launch chassis_bringup calibrate_imu.launch.py
+ros2 launch chassis_bringup view_imu.launch.py
+ros2 launch chassis_bringup calibrate_linear.launch.py
+ros2 launch chassis_bringup calibrate_angular.launch.py
+
+# 4. SLAM 建图（推荐 slam_toolbox，也支持 cartographer）
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_navigation slam_laser.launch.py slam_methods:=slam_toolbox
+# 或使用 Cartographer：
+ros2 launch robot_navigation slam_laser.launch.py slam_methods:=cartographer
+# 键盘遥控：
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+# 保存地图：
+ros2 launch robot_navigation map_saver.launch.py
+
+# 5. Nav2 自动巡航与路径规划
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_navigation navigation.launch.py
+
+# 6. 实车/仿真强化学习导航（rl_navigation_pkg）
+# 终端 1：启动 Gazebo 训练世界
+ros2 launch rl_navigation_pkg rl_training.launch.py
+# 终端 2：启动 TD3 训练
+ros2 run rl_navigation_pkg train_td3.py --env-dim 20 --model-dir ./pytorch_models --model-name TD3_robot
+# 仿真测试：
+ros2 launch rl_navigation_pkg rl_testing.launch.py
+ros2 run rl_navigation_pkg test_td3.py --env-dim 20 --model-dir ./pytorch_models --model-name TD3_robot
+# 实车部署：
+ros2 launch rl_navigation_pkg rl_real_robot.launch.py model_path:=./pytorch_models model_name:=TD3_robot goal_x:=1.0 goal_y:=0.0
+
+# 7. 独立强化学习仿真项目（DRL-robot-navigation-ros2）
+# 编译：
+cd ~/DRL-robot-navigation-ros2/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+# 终端 1：打开 Gazebo TD3 仿真世界
+ros2 launch multi_robot_scenario TD3_world.launch.py
+# 终端 2：生成 Pioneer 3-DX + Velodyne 机器人
+source ~/DRL-robot-navigation-ros2/ros2_ws/install/setup.bash
+ros2 launch multi_robot_scenario pioneer3dx.gazebo.launch.py
+# 终端 3：开始训练 TD3
+cd ~/DRL-robot-navigation-ros2/TD3
+python3 train_velodyne_td3.py
+# 终端 4：打开 RViz2
+rviz2 -d ~/DRL-robot-navigation-ros2/ros2_ws/src/multi_robot_scenario/launch/pioneer3dx.rviz
+
+# 8. 通讯机制示例包
+ros2 launch topic_demo_pkg test.launch.py
+ros2 run service_demo_pkg detect_server
+ros2 run service_demo_pkg detect_client
+
+# 9. 一键清理残留进程
+pkill -9 -f "gzserver|gzclient|rviz2|cartographer|slam_toolbox|nav2|controller_server|planner_server|robot_state_publisher|chassis_drive_node|ydlidar_ros_driver_node" || true

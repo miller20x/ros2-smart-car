@@ -1,0 +1,14 @@
+# Real Robot TD3 Navigation Parameters (ROS 2 Humble)
+rl_navigation_node:
+  ros__parameters:
+    model_path: "./pytorch_models"
+    model_name: "TD3_robot"
+    environment_dim: 20
+    goal_x: 1.0
+    goal_y: 0.0
+    goal_reached_dist: 0.3
+    collision_dist: 0.35
+    max_linear_velocity: 0.5
+    max_angular_velocity: 1.0
+    control_frequency: 10.0
+    odom_frame: "odom"

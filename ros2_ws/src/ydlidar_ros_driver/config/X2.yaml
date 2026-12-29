@@ -1,0 +1,27 @@
+ydlidar_ros_driver:
+  ros__parameters:
+    port: "/dev/ydlidar"
+    frame_id: "laser_frame"
+    ignore_array: ""
+    baudrate: 115200
+    # 0: TYPE_TOF, 1: TYPE_TRIANGLE, 2: TYPE_TOF_NET
+    lidar_type: 1
+    # 0: YDLIDAR_TYPE_SERIAL, 1: YDLIDAR_TYPE_TCP
+    device_type: 0
+    sample_rate: 3
+    abnormal_check_count: 4
+    intensity_bit: 10
+    resolution_fixed: true
+    auto_reconnect: true
+    reversion: false
+    inverted: true
+    isSingleChannel: true
+    intensity: false
+    support_motor_dtr: true
+    invalid_range_is_inf: false
+    point_cloud_preservative: false
+    angle_min: -180.0
+    angle_max: 180.0
+    range_min: 0.1
+    range_max: 12.0
+    frequency: 10.0

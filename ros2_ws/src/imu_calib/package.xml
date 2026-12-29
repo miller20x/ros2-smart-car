@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>imu_calib</name>
+  <version>1.0.0</version>
+  <description>Package for computing and applying IMU calibrations (ROS 2 Humble)</description>
+
+  <author email="daniel.p.koch@gmail.com">Daniel Koch</author>
+  <maintainer email="daniel.p.koch@gmail.com">Daniel Koch</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>eigen</depend>
+  <depend>yaml-cpp</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

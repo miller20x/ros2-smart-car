@@ -1,0 +1,22 @@
+FROM osrf/ros:humble-desktop-full
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-pip \
+    python3-colcon-common-extensions \
+    ros-humble-gazebo-ros-pkgs \
+    ros-humble-sensor-msgs-py \
+    ros-humble-xacro \
+    ros-humble-joint-state-publisher \
+    ros-humble-robot-state-publisher \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir torch tensorboard numpy
+
+WORKDIR /workspace/DRL-robot-navigation-ros2
+COPY . /workspace/DRL-robot-navigation-ros2
+
+RUN /bin/bash -c "source /opt/ros/humble/setup.bash && cd ros2_ws && colcon build --symlink-install"
+
+CMD ["/bin/bash", "-c", "source /opt/ros/humble/setup.bash && source /workspace/DRL-robot-navigation-ros2/ros2_ws/install/setup.bash && exec bash"]

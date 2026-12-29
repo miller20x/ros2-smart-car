@@ -1,0 +1,54 @@
+# ROS 2 (colcon) build & runtime artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+build/
+install/
+log/
+*.db3
+*.mcap
+*.bag
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*secret*
+*credentials*
+
+# TD3 / PyTorch / TensorBoard outputs
+TD3/runs/
+TD3/results/
+TD3/pytorch_models/*.pth
+TD3/pytorch_models/*.pt
+runs/
+results/
+*.tfevents*
+*.ckpt
+*.npy
+
+# C++ / CMake / Python
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.a
+*.so
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*~
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
