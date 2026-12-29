@@ -103,6 +103,7 @@ private:
   // State & protocol buffers
   rclcpp::Time last_time_;
   bool first_sample_{true};
+  std::mutex tx_mutex_;
   uint8_t rx_buf_[RECEIVE_DATA_SIZE]{};
   uint8_t tx_buf_[SEND_DATA_SIZE]{};
   int rx_count_{0};

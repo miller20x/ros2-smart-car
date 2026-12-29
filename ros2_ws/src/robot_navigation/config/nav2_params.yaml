@@ -1,4 +1,4 @@
-# ROS 2 Humble Nav2 configuration tuned for Micu differential-drive robot
+# ROS 2 Humble Nav2 configuration tuned for miller_ros_car differential-drive robot
 amcl:
   ros__parameters:
     use_sim_time: False

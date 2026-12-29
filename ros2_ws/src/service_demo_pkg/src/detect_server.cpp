@@ -18,7 +18,7 @@ public:
         const int flag = req->detect_flag;
         RCLCPP_INFO(this->get_logger(), "I got request: %d", flag);
         if (flag != 0) {
-          resp->char_type = "I am server, detected micu";
+          resp->char_type = "I am server, detected miller_ros_car";
         } else {
           resp->char_type = "I am server, waiting for detect";
         }

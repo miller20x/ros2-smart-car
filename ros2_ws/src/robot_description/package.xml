@@ -3,7 +3,7 @@
 <package format="3">
   <name>robot_description</name>
   <version>1.0.0</version>
-  <description>URDF/Xacro model, meshes, and Gazebo Classic simulation launch for Micu ROS car (ROS 2 Humble)</description>
+  <description>URDF/Xacro model, meshes, and Gazebo Classic simulation launch for miller_ros_car (ROS 2 Humble)</description>
   <maintainer email="373832037+miller20x@users.noreply.github.com">miller20x</maintainer>
   <license>BSD</license>
 

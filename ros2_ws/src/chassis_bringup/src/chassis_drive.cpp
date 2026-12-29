@@ -25,7 +25,7 @@ const double kOdomPoseCovarianceMoving[36] = {
 
 const double kOdomPoseCovarianceStationary[36] = {
   1e-9, 0,    0,    0,   0,   0,
-  0,    1e-3, 1e-9, 0,   0,   0,
+  0,    1e-9, 0,    0,   0,   0,
   0,    0,    1e6,  0,   0,   0,
   0,    0,    0,    1e6, 0,   0,
   0,    0,    0,    0,   1e6, 0,
@@ -43,7 +43,7 @@ const double kOdomTwistCovarianceMoving[36] = {
 
 const double kOdomTwistCovarianceStationary[36] = {
   1e-9, 0,    0,    0,   0,   0,
-  0,    1e-3, 1e-9, 0,   0,   0,
+  0,    1e-9, 0,    0,   0,   0,
   0,    0,    1e6,  0,   0,   0,
   0,    0,    0,    1e6, 0,   0,
   0,    0,    0,    0,   1e6, 0,
@@ -158,6 +158,7 @@ uint8_t ChassisDrive::checkSum(int count_number, int mode) const
 
 void ChassisDrive::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr twist_msg)
 {
+  std::lock_guard<std::mutex> lock(tx_mutex_);
   tx_buf_[0] = FRAME_HEADER;
   tx_buf_[1] = 0;
   tx_buf_[2] = 0;
@@ -189,6 +190,7 @@ void ChassisDrive::sendStopCommand()
   if (!serial_.isOpen()) {
     return;
   }
+  std::lock_guard<std::mutex> lock(tx_mutex_);
   std::memset(tx_buf_, 0, sizeof(tx_buf_));
   tx_buf_[0] = FRAME_HEADER;
   tx_buf_[9] = checkSum(9, SEND_DATA_CHECK);

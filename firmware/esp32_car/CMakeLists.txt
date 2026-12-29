@@ -10,4 +10,4 @@ set(EXTRA_COMPONENT_DIRS "components"
 set(IDF_COMPONENT_MANAGER "0")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(micu_ros_car)
+project(miller_ros_car)

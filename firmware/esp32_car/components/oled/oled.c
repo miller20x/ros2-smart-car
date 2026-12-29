@@ -339,7 +339,7 @@ void oled_ascii8(uint8_t x, uint8_t y, char *str) {
  * 
  * 初始化后操作：
  * - 清空显示屏
- * - 显示项目标题"micu_ros_car"
+ * - 显示项目标题"miller_ros_car"
  * 
  * @return true 初始化成功
  */
@@ -371,7 +371,7 @@ bool oled_init() {
   
   // 清空屏幕并显示标题
   oled_clear();
-  oled_ascii8(0, 0, "     micu_ros_car     ");
+  oled_ascii8(0, 0, "    miller_ros_car    ");
   
   ESP_LOGI(TAG, "oled init success!");
   return true;
@@ -385,7 +385,7 @@ bool oled_init() {
  * 运行在独立的FreeRTOS任务中，周期性更新OLED显示内容：
  * 
  * 显示布局：
- * - 第0行：项目标题"micu_ros_car"
+ * - 第0行：项目标题"miller_ros_car"
  * - 第1行：WiFi状态（在main.c中设置）
  * - 第2行：IP地址（在main.c中设置）
  * - 第3行：陀螺仪Z轴 + 左右电机转速概览

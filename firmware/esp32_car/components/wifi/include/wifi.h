@@ -40,7 +40,7 @@
 #define DEFAULT_WIFI_PASSWORD       "YOUR_WIFI_PASSWORD"  ///< 默认WiFi网络密码（烧录前请修改）
 #define EXAMPLE_ESP_MAXIMUM_RETRY   10                    ///< STA模式最大重连次数
 #define DEFAULT_WIFI_AP_PSWD        "YOUR_AP_PASSWORD"    ///< AP模式热点密码（至少8位，烧录前请修改）
-#define DEFAULT_WIFI_AP_SSID_PREFIX "micu_ros"      ///< AP模式热点名称前缀
+#define DEFAULT_WIFI_AP_SSID_PREFIX "miller_ros"      ///< AP模式热点名称前缀
 
 // ========================= 数据结构定义 =========================
 
@@ -125,8 +125,8 @@ wifi_status_t get_wifi_ip(char *ip_address);
  * - 配置服务实例名称，用于服务发现
  * - 简化ROS节点和Web界面的网络配置
  * 
- * 例如，设置主机名为"micu-ros-car"后，
- * 其他设备可以通过"micu-ros-car.local"直接访问
+ * 例如，设置主机名为"miller-ros-car"后，
+ * 其他设备可以通过"miller-ros-car.local"直接访问
  * 
  * @param hostname 设备主机名（不包含".local"后缀）
  * @param instance_name 服务实例名称，用于标识设备类型

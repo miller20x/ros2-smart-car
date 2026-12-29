@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-echo "Installing ROS 2 Humble dependencies for Micu ROS Car..."
+echo "Installing ROS 2 Humble dependencies for miller_ros_car..."
 sudo apt update
 sudo apt install -y \
   ros-humble-robot-localization \

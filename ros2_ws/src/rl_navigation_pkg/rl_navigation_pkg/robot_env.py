@@ -78,7 +78,7 @@ def check_pos(x: float, y: float) -> bool:
 class RobotEnv:
     """ROS 2 Humble Gazebo environment for TD3 deep reinforcement learning."""
 
-    def __init__(self, environment_dim: int = 20, use_laser: bool = True, entity_name: str = 'micu_robot'):
+    def __init__(self, environment_dim: int = 20, use_laser: bool = True, entity_name: str = 'miller_ros_car'):
         self.environment_dim = environment_dim
         self.use_laser = use_laser
         self.entity_name = entity_name

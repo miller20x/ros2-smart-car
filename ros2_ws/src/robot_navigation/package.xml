@@ -3,7 +3,7 @@
 <package format="3">
   <name>robot_navigation</name>
   <version>1.0.0</version>
-  <description>SLAM (slam_toolbox, cartographer) and Nav2 autonomous navigation package for Micu ROS car (ROS 2 Humble)</description>
+  <description>SLAM (slam_toolbox, cartographer) and Nav2 autonomous navigation package for miller_ros_car (ROS 2 Humble)</description>
   <maintainer email="373832037+miller20x@users.noreply.github.com">miller20x</maintainer>
   <license>BSD</license>
 

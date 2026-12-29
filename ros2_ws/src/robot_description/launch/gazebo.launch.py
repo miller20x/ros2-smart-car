@@ -40,11 +40,11 @@ def launch_setup(context, *args, **kwargs):
         Node(
             package='gazebo_ros',
             executable='spawn_entity.py',
-            name='spawn_micu_robot',
+            name='spawn_miller_ros_car',
             output='screen',
             arguments=[
                 '-topic', 'robot_description',
-                '-entity', 'micu_robot',
+                '-entity', 'miller_ros_car',
                 '-x', LaunchConfiguration('x'),
                 '-y', LaunchConfiguration('y'),
                 '-z', LaunchConfiguration('z'),

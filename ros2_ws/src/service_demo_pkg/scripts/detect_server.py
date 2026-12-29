@@ -12,7 +12,7 @@ class DetectServerNode(Node):
     def handle_req(self, req, resp):
         self.get_logger().info(f'I got request: {req.detect_flag}')
         if req.detect_flag != 0:
-            resp.char_type = 'I am server, detected micu'
+            resp.char_type = 'I am server, detected miller_ros_car'
         else:
             resp.char_type = 'I am server, waiting for detect'
         return resp

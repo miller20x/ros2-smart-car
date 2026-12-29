@@ -114,7 +114,7 @@ static void ros_send_task(void *pvParameters) {
         ros_send_data_frame_t frame = {
             .head = ROS_HEAD,                                // 数据帧头标识
             .acce = *(vec3_t *)&g_ctx->mpu6050.curr_acce,   // MPU6050加速度数据
-            .gyro = *(vec3_t *)&g_ctx->mpu6050.curr_acce,   // MPU6050陀螺仪数据
+            .gyro = *(vec3_t *)&g_ctx->mpu6050.curr_gyro,   // MPU6050陀螺仪数据
             .velocity = {
                 .x = velocity_x_mms,    // X轴线速度（mm/s）
                 .y = 0,                 // Y轴速度（差速驱动固定为0）
@@ -173,7 +173,13 @@ static void ros_recv_task(void *pvParameters) {
         
         // 检查接收是否成功
         if (recvlen <= 0) {
-            g_ros_ctrl = false;    // 接收失败，标记ROS控制无效
+            if (g_ros_ctrl) {
+                ESP_LOGW(TAG, "cmd_vel receive timeout (500ms), stopping motors for safety");
+                mc_set_expect_rpm(g_ctx->mc.left, 0.0f);
+                mc_set_expect_rpm(g_ctx->mc.right, 0.0f);
+                g_ros_ctrl = false;
+            }
+            len = 0;  // 清空残余半包，避免恢复后错帧
             continue;
         }
         len += recvlen;  // 更新缓冲区数据长度
@@ -221,9 +227,9 @@ static void ros_recv_task(void *pvParameters) {
                 
                 // 标记ROS控制有效，输出调试信息
                 g_ros_ctrl = true;
-                ESP_LOGI(TAG, "Get linear: %.3f m/s, angular: %.3f rad/s", linear_x, angular_z);
-                ESP_LOGI(TAG, "kinematics: left=%.2f rpm, right=%.2f rpm", l_rpm, r_rpm);
-                ESP_LOGI(TAG, "motor_set: left=%.2f rpm, right=%.2f rpm", -l_rpm, r_rpm);
+                ESP_LOGD(TAG, "Get linear: %.3f m/s, angular: %.3f rad/s", linear_x, angular_z);
+                ESP_LOGD(TAG, "kinematics: left=%.2f rpm, right=%.2f rpm", l_rpm, r_rpm);
+                ESP_LOGD(TAG, "motor_set: left=%.2f rpm, right=%.2f rpm", -l_rpm, r_rpm);
                 
                 // 移动到下一个数据帧
                 sp += sizeof(ros_recv_data_frame_t);
@@ -708,8 +714,9 @@ esp_err_t start_wireless_conn(context_pack_t *ctx)
     g_lidar_send_muetx = xSemaphoreCreateMutex();
     ESP_GOTO_ON_FALSE(g_lidar_send_muetx != NULL, ESP_ERR_NO_MEM, err, TAG, "create lidar send mutex failed");
 
-    // 网络套接字超时配置（5秒）
+    // 网络套接字超时配置（雷达5秒，底盘控制500ms看门狗）
     struct timeval timeout = { .tv_sec = 5, .tv_usec = 0 };
+    struct timeval chassis_timeout = { .tv_sec = 0, .tv_usec = 500000 };
 
     // ========== TCP连接管理套接字（端口8080） ==========
     struct sockaddr_in addr = {
@@ -726,7 +733,7 @@ esp_err_t start_wireless_conn(context_pack_t *ctx)
     addr.sin_port = htons(8082);
     g_chassis_sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     ESP_GOTO_ON_FALSE(g_chassis_sock != -1, ESP_FAIL, err, TAG, "create chassis UDP socket failed");
-    ESP_GOTO_ON_FALSE(setsockopt(g_chassis_sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) != -1,
+    ESP_GOTO_ON_FALSE(setsockopt(g_chassis_sock, SOL_SOCKET, SO_RCVTIMEO, &chassis_timeout, sizeof(chassis_timeout)) != -1,
         ESP_FAIL, err, TAG, "set chassis socket timeout failed");
     ESP_GOTO_ON_FALSE(bind(g_chassis_sock, (struct sockaddr *)&addr, sizeof(addr)) != -1,
         ESP_FAIL, err, TAG, "chassis socket bind failed");

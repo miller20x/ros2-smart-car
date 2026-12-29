@@ -56,6 +56,7 @@ class RLNavigationNode(Node):
         self.max_linear_vel = float(self.declare_parameter('max_linear_velocity', 0.5).value)
         self.max_angular_vel = float(self.declare_parameter('max_angular_velocity', 1.0).value)
         self.control_freq = float(self.declare_parameter('control_frequency', 10.0).value)
+        self.sensor_timeout = float(self.declare_parameter('sensor_timeout', 1.0).value)
         self.odom_frame = str(self.declare_parameter('odom_frame', 'odom').value)
 
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -64,6 +65,8 @@ class RLNavigationNode(Node):
         self.odom_y = 0.0
         self.laser_data = np.ones(self.environment_dim, dtype=np.float32) * 10.0
         self.last_odom = None
+        self.last_scan_time = None
+        self.last_odom_time = None
         self.last_linear_vel = 0.0
         self.last_angular_vel = 0.0
         self.is_navigating = False
@@ -104,9 +107,11 @@ class RLNavigationNode(Node):
 
     def _laser_callback(self, msg: LaserScan):
         self.laser_data = downsample_laserscan(msg.ranges, self.environment_dim, max_range=10.0)
+        self.last_scan_time = self.get_clock().now()
 
     def _odom_callback(self, msg: Odometry):
         self.last_odom = msg
+        self.last_odom_time = self.get_clock().now()
         self.odom_x = msg.pose.pose.position.x
         self.odom_y = msg.pose.pose.position.y
 
@@ -168,6 +173,26 @@ class RLNavigationNode(Node):
 
     def _control_loop(self):
         if not self.is_navigating:
+            return
+
+        now = self.get_clock().now()
+        if self.last_scan_time is None or self.last_odom_time is None:
+            self.get_logger().warning('Waiting for /scan and /odom data; stopping robot for safety.')
+            self._stop_robot()
+            return
+        scan_age = (now - self.last_scan_time).nanoseconds * 1e-9
+        odom_age = (now - self.last_odom_time).nanoseconds * 1e-9
+        if scan_age > self.sensor_timeout:
+            self.get_logger().warning(
+                f'/scan timeout ({scan_age:.2f}s > {self.sensor_timeout:.2f}s)! Stopping robot.'
+            )
+            self._stop_robot()
+            return
+        if odom_age > self.sensor_timeout:
+            self.get_logger().warning(
+                f'/odom timeout ({odom_age:.2f}s > {self.sensor_timeout:.2f}s)! Stopping robot.'
+            )
+            self._stop_robot()
             return
 
         if float(np.min(self.laser_data)) < self.collision_dist:

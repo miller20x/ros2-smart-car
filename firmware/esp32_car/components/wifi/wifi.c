@@ -187,7 +187,7 @@ static void event_handler(void *arg, esp_event_base_t event_base,
  * - DHCP范围：自动分配
  * 
  * 热点参数：
- * - SSID：micu_ros
+ * - SSID：miller_ros
  * - 密码：YOUR_AP_PASSWORD（见 wifi.h 中 DEFAULT_WIFI_AP_PSWD，至少8位）
  * - 加密方式：WPA/WPA2-PSK
  * - 信道：自动选择
@@ -426,7 +426,7 @@ bool wifi_set_sta()
  * - 主机名：在网络中的唯一标识符
  * - 实例名：服务的友好名称，用于服务发现
  * 
- * @param hostname 设备主机名（如"micu-ros-car"）
+ * @param hostname 设备主机名（如"miller-ros-car"）
  * @param instance_name 服务实例名称（如"ESP32"）
  * @return esp_err_t ESP_OK成功，ESP_FAIL失败
  */
@@ -522,7 +522,7 @@ bool wifi_init()
     }
     
     // ========== mDNS服务启动 ==========
-    ESP_ERROR_CHECK(start_mdns_service("micu-ros-car", "ESP32"));
+    ESP_ERROR_CHECK(start_mdns_service("miller-ros-car", "ESP32"));
     
     ESP_LOGI(TAG, "WiFi system initialization completed successfully!");
     return true;
