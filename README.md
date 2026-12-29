@@ -10,7 +10,135 @@
 | [`DRL-robot-navigation-ros2/`](DRL-robot-navigation-ros2/) | 独立深度强化学习导航仿真工作空间（Pioneer 3-DX + Velodyne VLP-16 + TD3） |
 | [`firmware/esp32_car/`](firmware/esp32_car/) | ESP32-S3 下位机固件源码（ESP-IDF，电机/编码器、MPU6050、OLED、WiFi TCP/UDP 透传） |
 | [`hardware/pcb/`](hardware/pcb/) | 双层 PCB Gerber 制板文件（`.zip`）、BOM 清单（`.xlsm`）与交互式焊接辅助视图（`.html`） |
+| [`assets/`](assets/) | 实车与仿真成果图片、视频关键帧截图 |
 | [`ROS2指令.txt`](ROS2指令.txt) | Ubuntu 22.04 / ROS 2 Humble 常用启动与调试指令速查表 |
+
+## 成果展示与运行截图
+
+### 1. SLAM 建图与二维栅格地图
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/slam_mapping_1.png" alt="SLAM 建图过程 1" width="440" /><br/>
+      <b>SLAM 实时建图（过程 1）</b><br/>
+      <sub>键盘遥控建图与激光点云实时匹配</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/slam_mapping_2.png" alt="SLAM 建图过程 2" width="440" /><br/>
+      <b>SLAM 实时建图（过程 2）</b><br/>
+      <sub>回环闭合与障碍物轮廓收敛</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="assets/slam_map.png" alt="保存的二维栅格地图" width="380" /><br/>
+      <b>保存的二维栅格地图（<code>map.png</code>）</b><br/>
+      <sub>可用于 Nav2 定位与路径规划</sub>
+    </td>
+  </tr>
+</table>
+
+### 2. 自主导航与路径规划
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_autonomous_nav.jpg" alt="实车自主导航测试场景" width="440" /><br/>
+      <b>实车室内障碍场地自主导航（<code>自主导航.mp4</code> 01:17）</b><br/>
+      <sub>实体小车在多障碍物场地中自主绕障行进</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_cruise_path_planning.jpg" alt="自主巡航与全局路径规划" width="440" /><br/>
+      <b>自主巡航与全局路径规划（<code>自主巡航及路径规划.mp4</code> 00:28）</b><br/>
+      <sub>RViz 全局/局部代价地图与绿色规划路径</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/nav_step_0.png" alt="导航起点定位" width="440" /><br/>
+      <b>导航阶段 0：起点初始化定位</b><br/>
+      <sub>加载地图与代价地图膨胀层</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/nav_step_1.png" alt="导航过程 1" width="440" /><br/>
+      <b>导航阶段 1：绕行中间障碍物</b><br/>
+      <sub>雷达实时更新局部障碍与规划路径</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/nav_step_2.png" alt="导航过程 2" width="440" /><br/>
+      <b>导航阶段 2：多障碍狭窄通道穿越</b><br/>
+      <sub>全局/局部路径协同避障</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/nav_step_2_1.png" alt="导航过程 2-1" width="440" /><br/>
+      <b>导航阶段 2-1：姿态修正与路径跟踪</b><br/>
+      <sub>持续跟踪目标航向与雷达点云对齐</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="assets/nav_step_3.png" alt="导航阶段 3" width="440" /><br/>
+      <b>导航阶段 3：目标区域抵达与闭环巡航</b><br/>
+      <sub>稳定收敛至目标位置</sub>
+    </td>
+  </tr>
+</table>
+
+### 3. 深度强化学习（TD3）训练与动态避障
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/drl_training_1.png" alt="TD3 强化学习训练环境" width="440" /><br/>
+      <b>TD3 强化学习训练环境（<code>强化学习训练1.png</code>）</b><br/>
+      <sub>Gazebo 仿真世界、RViz 激光点云与前视相机联动</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_drl_ep25.jpg" alt="TD3 训练前 25 轮" width="440" /><br/>
+      <b>训练前 25 轮（<code>深度强化学习模型训练前25轮.mp4</code> 66:46）</b><br/>
+      <sub>Epoch 20–23 初期探索阶段（Reward -39 ~ -127）</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_drl_ep100.jpg" alt="TD3 训练 100 轮" width="440" /><br/>
+      <b>训练 100 轮（<code>深度强化学习100轮.mp4</code> 51:11）</b><br/>
+      <sub>Epoch 96–99 策略明显收敛（Reward +34 ~ +83）</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_drl_ep100plus.jpg" alt="TD3 训练 100+ 轮" width="440" /><br/>
+      <b>训练 100+ 轮（<code>深度强化学习100+轮.mp4</code> 09:50）</b><br/>
+      <sub>Epoch 113–116 持续优化绕障轨迹</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="assets/video_drl_dynamic_car.jpg" alt="动态障碍物强化学习避障" width="520" /><br/>
+      <b>动态障碍物实时避障（<code>动态深度强化学习小车.mp4</code> 45:43）</b><br/>
+      <sub>红/蓝移动圆柱障碍物仿真，前视相机与激光雷达同步感知（Epoch 130–133）</sub>
+    </td>
+  </tr>
+</table>
+
+### 4. ESP32-S3 烧录与整车使用演示
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_esp32_flash.jpg" alt="ESP32-S3 固件配置与烧录" width="440" /><br/>
+      <b>ESP32-S3 固件配置环境（<code>ESP32代码烧录.mp4</code> 03:56）</b><br/>
+      <sub>VS Code + ESP-IDF SDK 配置编辑器（menuconfig）</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/video_car_tutorial.jpg" alt="ROS 小车整车调试演示" width="440" /><br/>
+      <b>整车导航系统调试（<code>ROS小车使用教程.mp4</code> 13:01）</b><br/>
+      <sub>RViz 加载地图、代价地图与雷达扫描可视化</sub>
+    </td>
+  </tr>
+</table>
 
 ## 核心升级亮点（ROS 1 Noetic → ROS 2 Humble）
 
